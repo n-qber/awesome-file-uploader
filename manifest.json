@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Awesome File Uploader",
+  "version": "0.1.0",
+  "description": "Intercepta o seletor de arquivos dos sites e abre uma caixinha onde você pode colar (Ctrl+V) uma imagem.",
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/inject.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "world": "MAIN"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "awesome-file-uploader@local",
+      "strict_min_version": "128.0"
+    }
+  }
+}

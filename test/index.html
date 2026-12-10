@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<title>Awesome File Uploader — página de teste</title>
+<!-- Carrega o script direto, pra testar sem instalar a extensão. -->
+<script src="../src/inject.js"></script>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; }
+  section { border: 1px solid #ddd; border-radius: 8px; padding: 10px 14px; margin: 10px 0; }
+  h3 { margin: 0 0 8px; font-size: 14px; }
+  pre { background: #f5f5f5; padding: 6px 8px; margin: 8px 0 0; white-space: pre-wrap; min-height: 1.4em; }
+  label.btn { border: 1px solid #888; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+</style>
+<h1>Awesome File Uploader — teste</h1>
+
+<section><h3>1. input visível, accept="image/*"</h3>
+  <input type="file" accept="image/*" id="i1"><pre></pre></section>
+
+<section><h3>2. input escondido + &lt;label for&gt;</h3>
+  <label class="btn" for="i2">Escolher arquivo</label><input type="file" id="i2" hidden><pre></pre></section>
+
+<section><h3>3. botão que cria um input fora do DOM e chama .click()</h3>
+  <button id="b3">Upload</button><pre id="o3"></pre></section>
+
+<section><h3>4. accept=".jpg,.jpeg" (cola PNG → converte)</h3>
+  <input type="file" accept=".jpg,.jpeg" id="i4"><pre></pre></section>
+
+<section><h3>5. multiple, accept="image/png,image/jpeg"</h3>
+  <input type="file" accept="image/png,image/jpeg" multiple id="i5"><pre></pre></section>
+
+<section><h3>6. accept=".pdf" (não deve interceptar)</h3>
+  <input type="file" accept=".pdf" id="i6"><pre></pre></section>
+
+<section><h3>7. showOpenFilePicker() (só Chromium)</h3>
+  <button id="b7">Abrir</button><pre id="o7"></pre></section>
+
+<script>
+  const show = (pre, files) =>
+    pre.textContent = [...files].map((f) => `${f.name} · ${f.type} · ${f.size} bytes`).join('\n') || '(vazio)';
+  for (const i of document.querySelectorAll('input[type=file]')) {
+    const pre = i.parentElement.querySelector('pre');
+    i.addEventListener('change', () => show(pre, i.files));
+    i.addEventListener('cancel', () => { pre.textContent = '(cancelado)'; });
+  }
+  document.getElementById('b3').onclick = () => {
+    const i = document.createElement('input');
+    i.type = 'file';
+    i.accept = 'image/*';
+    i.onchange = () => show(document.getElementById('o3'), i.files);
+    i.click();
+  };
+  document.getElementById('b7').onclick = async () => {
+    const out = document.getElementById('o7');
+    try {
+      const handles = await showOpenFilePicker({ types: [{ description: 'Imagens', accept: { 'image/*': ['.png', '.jpg'] } }] });
+      show(out, await Promise.all(handles.map((h) => h.getFile())));
+    } catch (e) { out.textContent = e.name; }
+  };
+</script>
+</html>
